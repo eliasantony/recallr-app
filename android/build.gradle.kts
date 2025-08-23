@@ -16,6 +16,22 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Ensure consistent JVM targets across all subprojects (including plugins)
+subprojects {
+    // Align Java compile to 11
+    tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
+        sourceCompatibility = JavaVersion.VERSION_1_8.toString()
+        targetCompatibility = JavaVersion.VERSION_1_8.toString()
+    }
+
+    // Align Kotlin compile to JVM 11
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+        kotlinOptions {
+            jvmTarget = JavaVersion.VERSION_1_8.toString()
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }

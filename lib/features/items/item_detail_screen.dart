@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/widgets/loading_error.dart';
 import '../../core/widgets/recipe_section.dart';
-import 'items_providers.dart';
+import '../../core/widgets/link_card.dart';
+import '../../core/widgets/tag_scroller.dart';
+import '../../utils/date_format.dart';
+import '../../utils/platform_formater.dart';
+import '../collections/collections_providers.dart';
+import '../collections/widgets/create_collection_dialog.dart';
+import '../items/items_providers.dart';
 
 class ItemDetailScreen extends ConsumerWidget {
   final String itemId;
@@ -11,50 +18,247 @@ class ItemDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = ref.watch(itemDetailProvider(itemId));
-    return Scaffold(
-      appBar: AppBar(title: const Text('Item')),
-      body: item.when(
-        data: (data) {
-          final i = data.item;
-          return ListView(
-            padding: const EdgeInsets.all(16),
+    return item.when(
+      data: (data) {
+        final i = data.item;
+        debugPrint('Item Detail Screen: ${i.url}');
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Item'),
+            actions: [
+              IconButton(
+                tooltip: 'Add to collection',
+                icon: const Icon(Icons.folder_special_outlined),
+                onPressed: () => _showAddToCollectionSheet(context, ref, i.id),
+              ),
+            ],
+          ),
+          body: ListView(
             children: [
               if (i.thumbUrl != null)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
-                    i.thumbUrl!,
-                    height: 200,
-                    fit: BoxFit.cover,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(i.thumbUrl!, fit: BoxFit.cover),
                   ),
                 ),
-              const SizedBox(height: 12),
-              Text(i.title, style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 4),
-              Wrap(
-                spacing: 8,
-                children: [
-                  Chip(label: Text(i.platform)),
-                  for (final t in i.topics) Chip(label: Text(t)),
-                ],
+              // Link card (open external)
+              LinkCard(item: i),
+
+              // Metadata section (more than just summary)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      i.title,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    if (i.authorName != null && i.authorName!.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(
+                          '${formatPlatform(i.platform)} by ${i.authorName}',
+                        ),
+                      ),
+                    ] else ...[
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(formatPlatform(i.platform)),
+                      ),
+                    ],
+
+                    if (i.publishedAt != null) ...[
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(
+                          'Published: ${DateFmt.short(i.publishedAt!.toLocal())}',
+                        ),
+                      ),
+                    ],
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(
+                        'Added: ${DateFmt.short(i.createdAt.toLocal())}',
+                      ),
+                    ),
+                    SizedBox(height: 8),
+
+                    // Topics as horizontal scroller
+                    if (i.topics.isNotEmpty) ...[
+                      Text(
+                        'Tags',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      TagScroller(tags: i.topics),
+                    ],
+                    const SizedBox(height: 12),
+                    if ((data.analysis?['summary'] ?? '')
+                        .toString()
+                        .isNotEmpty) ...[
+                      Text(
+                        'Summary',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(data.analysis!['summary']),
+                    ],
+                    const SizedBox(height: 12),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              if (data.analysis?['summary'] != null) ...[
-                Text('Summary', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 6),
-                Text(data.analysis!['summary']),
-                const SizedBox(height: 12),
-              ],
-              if (data.recipe != null) RecipeSection(rawRecipe: data.recipe!),
+
+              // Recipe (if any)
+              if (data.recipe != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: RecipeSection(rawRecipe: data.recipe!),
+                ),
+
+              const SizedBox(height: 24),
             ],
-          );
-        },
-        loading: () => const Loading(),
-        error: (e, st) => ErrorRetry(
+          ),
+        );
+      },
+      loading: () => const Scaffold(body: Loading()),
+      error: (e, st) => Scaffold(
+        body: ErrorRetry(
           message: e.toString(),
           onRetry: () => ref.invalidate(itemDetailProvider(itemId)),
         ),
       ),
+    );
+  }
+
+    Future<void> _showAddToCollectionSheet(
+    BuildContext context,
+    WidgetRef ref,
+    String itemId,
+  ) async {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) {
+        final nameCtrl = TextEditingController();
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(c).viewInsets.bottom + 16,
+              left: 16,
+              right: 16,
+              top: 8,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Add to collection',
+                  style: Theme.of(c).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 12),
+                Consumer(
+                  builder: (context, ref, _) {
+                    final list = ref.watch(allCollectionsProvider);
+                    return list.when(
+                      data: (cols) {
+                        if (cols.isEmpty)
+                          return const Text('No collections yet.');
+                        return Flexible(
+                          child: ListView.builder(
+                            shrinkWrap: true,
+                            itemCount: cols.length,
+                            itemBuilder: (ctx, i) {
+                              final col = cols[i];
+                              return ListTile(
+                                title: Text(col.name),
+                                subtitle: Text(col.description ?? ''),
+                                trailing: const Icon(Icons.add),
+                                onTap: () async {
+                                  await ref
+                                      .read(collectionsActionProvider)
+                                      .addItem(col.id, itemId);
+                                  if (context.mounted) Navigator.pop(c);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Added to "${col.name}"'),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        );
+                      },
+                      loading: () => const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: CircularProgressIndicator(),
+                      ),
+                      error: (e, st) => Text('Error: $e'),
+                    );
+                  },
+                ),
+                const Divider(height: 24),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Quick create (name only)',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    FilledButton.tonal(
+                      onPressed: () async {
+                        // Full dialog (name, desc, color, icon)
+                        final res = await showDialog<CreateCollectionResult>(
+                          context: context,
+                          builder: (_) => const CreateCollectionDialog(),
+                        );
+                        if (res != null) {
+                          final actions = ref.read(collectionsActionProvider);
+                          final id = await actions.create(
+                            res.name,
+                            description: res.description,
+                            colorHex: res.colorHex,
+                            icon: res.icon,
+                          );
+                          await actions.addItem(id, itemId);
+                          if (context.mounted) Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Added to "${res.name}"')),
+                          );
+                        }
+                      },
+                      child: const Text('Create with options'),
+                    ),
+                    const SizedBox(width: 12),
+                    FilledButton(
+                      onPressed: () async {
+                        final name = nameCtrl.text.trim();
+                        if (name.isEmpty) return;
+                        final actions = ref.read(collectionsActionProvider);
+                        final id = await actions.create(name);
+                        await actions.addItem(id, itemId);
+                        if (context.mounted) Navigator.pop(context);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Added to "$name"')),
+                        );
+                      },
+                      child: const Text('Quick create & add'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/network/dio_provider.dart';
 import '../models/collection.dart';
+import '../models/item.dart';
 
 final collectionRepositoryProvider = Provider<CollectionRepository>((ref) {
   return CollectionRepository(ref.watch(dioProvider));
@@ -28,6 +29,7 @@ class CollectionRepository {
     required String name,
     String? description,
     String? color,
+    String? icon,
   }) async {
     final res = await _dio.post(
       '/collections',
@@ -35,6 +37,7 @@ class CollectionRepository {
         'name': name,
         if (description != null) 'description': description,
         if (color != null) 'color': color,
+        if (icon != null) 'icon': icon,
       },
     );
     return res.data['id'] as String;
@@ -45,6 +48,7 @@ class CollectionRepository {
     String? name,
     String? description,
     String? color,
+    String? icon,
   }) async {
     await _dio.patch(
       '/collections/$id',
@@ -52,6 +56,7 @@ class CollectionRepository {
         if (name != null) 'name': name,
         if (description != null) 'description': description,
         if (color != null) 'color': color,
+        if (icon != null) 'icon': icon,
       },
     );
   }

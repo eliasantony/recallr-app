@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CollectionModel {
 
- String get id; String get name; String? get description; String? get color;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt;
+ String get id; String get name; String? get description; String? get color;// "#RRGGBB" (optional)
+ String? get icon;// string key (optional)
+@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt;
 /// Create a copy of CollectionModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +30,16 @@ $CollectionModelCopyWith<CollectionModel> get copyWith => _$CollectionModelCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.color, color) || other.color == color)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.color, color) || other.color == color)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,description,color,createdAt,updatedAt);
+int get hashCode => Object.hash(runtimeType,id,name,description,color,icon,createdAt,updatedAt);
 
 @override
 String toString() {
-  return 'CollectionModel(id: $id, name: $name, description: $description, color: $color, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'CollectionModel(id: $id, name: $name, description: $description, color: $color, icon: $icon, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -48,7 +50,7 @@ abstract mixin class $CollectionModelCopyWith<$Res>  {
   factory $CollectionModelCopyWith(CollectionModel value, $Res Function(CollectionModel) _then) = _$CollectionModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String? description, String? color,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
+ String id, String name, String? description, String? color, String? icon,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
 });
 
 
@@ -65,12 +67,13 @@ class _$CollectionModelCopyWithImpl<$Res>
 
 /// Create a copy of CollectionModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? color = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? color = freezed,Object? icon = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as String?,icon: freezed == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
@@ -158,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  String? color, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  String? color,  String? icon, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CollectionModel() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.color,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.color,_that.icon,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -179,10 +182,10 @@ return $default(_that.id,_that.name,_that.description,_that.color,_that.createdA
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  String? color, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? description,  String? color,  String? icon, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _CollectionModel():
-return $default(_that.id,_that.name,_that.description,_that.color,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.color,_that.icon,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +202,10 @@ return $default(_that.id,_that.name,_that.description,_that.color,_that.createdA
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? description,  String? color, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? description,  String? color,  String? icon, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _CollectionModel() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.color,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.color,_that.icon,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -214,13 +217,16 @@ return $default(_that.id,_that.name,_that.description,_that.color,_that.createdA
 @JsonSerializable()
 
 class _CollectionModel implements CollectionModel {
-  const _CollectionModel({required this.id, required this.name, this.description, this.color, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt});
+  const _CollectionModel({required this.id, required this.name, this.description, this.color, this.icon, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt});
   factory _CollectionModel.fromJson(Map<String, dynamic> json) => _$CollectionModelFromJson(json);
 
 @override final  String id;
 @override final  String name;
 @override final  String? description;
 @override final  String? color;
+// "#RRGGBB" (optional)
+@override final  String? icon;
+// string key (optional)
 @override@JsonKey(name: 'created_at') final  DateTime createdAt;
 @override@JsonKey(name: 'updated_at') final  DateTime updatedAt;
 
@@ -237,16 +243,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.color, color) || other.color == color)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.color, color) || other.color == color)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,description,color,createdAt,updatedAt);
+int get hashCode => Object.hash(runtimeType,id,name,description,color,icon,createdAt,updatedAt);
 
 @override
 String toString() {
-  return 'CollectionModel(id: $id, name: $name, description: $description, color: $color, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'CollectionModel(id: $id, name: $name, description: $description, color: $color, icon: $icon, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -257,7 +263,7 @@ abstract mixin class _$CollectionModelCopyWith<$Res> implements $CollectionModel
   factory _$CollectionModelCopyWith(_CollectionModel value, $Res Function(_CollectionModel) _then) = __$CollectionModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String? description, String? color,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
+ String id, String name, String? description, String? color, String? icon,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt
 });
 
 
@@ -274,12 +280,13 @@ class __$CollectionModelCopyWithImpl<$Res>
 
 /// Create a copy of CollectionModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? color = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? color = freezed,Object? icon = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_CollectionModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as String?,icon: freezed == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
@@ -293,7 +300,7 @@ as DateTime,
 /// @nodoc
 mixin _$CollectionList {
 
- List<CollectionModel> get items; int get page;@JsonKey(name: 'page_size') int get pageSize;
+ List<CollectionModel> get items; int get page;@JsonKey(name: 'page_size') int get page_size;
 /// Create a copy of CollectionList
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -306,16 +313,16 @@ $CollectionListCopyWith<CollectionList> get copyWith => _$CollectionListCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionList&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionList&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.page, page) || other.page == page)&&(identical(other.page_size, page_size) || other.page_size == page_size));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),page,pageSize);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),page,page_size);
 
 @override
 String toString() {
-  return 'CollectionList(items: $items, page: $page, pageSize: $pageSize)';
+  return 'CollectionList(items: $items, page: $page, page_size: $page_size)';
 }
 
 
@@ -326,7 +333,7 @@ abstract mixin class $CollectionListCopyWith<$Res>  {
   factory $CollectionListCopyWith(CollectionList value, $Res Function(CollectionList) _then) = _$CollectionListCopyWithImpl;
 @useResult
 $Res call({
- List<CollectionModel> items, int page,@JsonKey(name: 'page_size') int pageSize
+ List<CollectionModel> items, int page,@JsonKey(name: 'page_size') int page_size
 });
 
 
@@ -343,11 +350,11 @@ class _$CollectionListCopyWithImpl<$Res>
 
 /// Create a copy of CollectionList
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? page = null,Object? pageSize = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? page = null,Object? page_size = null,}) {
   return _then(_self.copyWith(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<CollectionModel>,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int,page_size: null == page_size ? _self.page_size : page_size // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -433,10 +440,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<CollectionModel> items,  int page, @JsonKey(name: 'page_size')  int pageSize)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<CollectionModel> items,  int page, @JsonKey(name: 'page_size')  int page_size)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CollectionList() when $default != null:
-return $default(_that.items,_that.page,_that.pageSize);case _:
+return $default(_that.items,_that.page,_that.page_size);case _:
   return orElse();
 
 }
@@ -454,10 +461,10 @@ return $default(_that.items,_that.page,_that.pageSize);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<CollectionModel> items,  int page, @JsonKey(name: 'page_size')  int pageSize)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<CollectionModel> items,  int page, @JsonKey(name: 'page_size')  int page_size)  $default,) {final _that = this;
 switch (_that) {
 case _CollectionList():
-return $default(_that.items,_that.page,_that.pageSize);case _:
+return $default(_that.items,_that.page,_that.page_size);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -474,10 +481,10 @@ return $default(_that.items,_that.page,_that.pageSize);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<CollectionModel> items,  int page, @JsonKey(name: 'page_size')  int pageSize)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<CollectionModel> items,  int page, @JsonKey(name: 'page_size')  int page_size)?  $default,) {final _that = this;
 switch (_that) {
 case _CollectionList() when $default != null:
-return $default(_that.items,_that.page,_that.pageSize);case _:
+return $default(_that.items,_that.page,_that.page_size);case _:
   return null;
 
 }
@@ -489,7 +496,7 @@ return $default(_that.items,_that.page,_that.pageSize);case _:
 @JsonSerializable()
 
 class _CollectionList implements CollectionList {
-  const _CollectionList({required final  List<CollectionModel> items, required this.page, @JsonKey(name: 'page_size') required this.pageSize}): _items = items;
+  const _CollectionList({required final  List<CollectionModel> items, required this.page, @JsonKey(name: 'page_size') required this.page_size}): _items = items;
   factory _CollectionList.fromJson(Map<String, dynamic> json) => _$CollectionListFromJson(json);
 
  final  List<CollectionModel> _items;
@@ -500,7 +507,7 @@ class _CollectionList implements CollectionList {
 }
 
 @override final  int page;
-@override@JsonKey(name: 'page_size') final  int pageSize;
+@override@JsonKey(name: 'page_size') final  int page_size;
 
 /// Create a copy of CollectionList
 /// with the given fields replaced by the non-null parameter values.
@@ -515,16 +522,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionList&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionList&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.page_size, page_size) || other.page_size == page_size));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),page,pageSize);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),page,page_size);
 
 @override
 String toString() {
-  return 'CollectionList(items: $items, page: $page, pageSize: $pageSize)';
+  return 'CollectionList(items: $items, page: $page, page_size: $page_size)';
 }
 
 
@@ -535,7 +542,7 @@ abstract mixin class _$CollectionListCopyWith<$Res> implements $CollectionListCo
   factory _$CollectionListCopyWith(_CollectionList value, $Res Function(_CollectionList) _then) = __$CollectionListCopyWithImpl;
 @override @useResult
 $Res call({
- List<CollectionModel> items, int page,@JsonKey(name: 'page_size') int pageSize
+ List<CollectionModel> items, int page,@JsonKey(name: 'page_size') int page_size
 });
 
 
@@ -552,11 +559,11 @@ class __$CollectionListCopyWithImpl<$Res>
 
 /// Create a copy of CollectionList
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? page = null,Object? pageSize = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? page = null,Object? page_size = null,}) {
   return _then(_CollectionList(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<CollectionModel>,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int,page_size: null == page_size ? _self.page_size : page_size // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -568,7 +575,7 @@ as int,
 /// @nodoc
 mixin _$CollectionItems {
 
- List<ItemSummary> get items; int get page;@JsonKey(name: 'page_size') int get pageSize;
+ List<ItemSummary> get items; int get page;@JsonKey(name: 'page_size') int get page_size;
 /// Create a copy of CollectionItems
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -581,16 +588,16 @@ $CollectionItemsCopyWith<CollectionItems> get copyWith => _$CollectionItemsCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionItems&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollectionItems&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.page, page) || other.page == page)&&(identical(other.page_size, page_size) || other.page_size == page_size));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),page,pageSize);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),page,page_size);
 
 @override
 String toString() {
-  return 'CollectionItems(items: $items, page: $page, pageSize: $pageSize)';
+  return 'CollectionItems(items: $items, page: $page, page_size: $page_size)';
 }
 
 
@@ -601,7 +608,7 @@ abstract mixin class $CollectionItemsCopyWith<$Res>  {
   factory $CollectionItemsCopyWith(CollectionItems value, $Res Function(CollectionItems) _then) = _$CollectionItemsCopyWithImpl;
 @useResult
 $Res call({
- List<ItemSummary> items, int page,@JsonKey(name: 'page_size') int pageSize
+ List<ItemSummary> items, int page,@JsonKey(name: 'page_size') int page_size
 });
 
 
@@ -618,11 +625,11 @@ class _$CollectionItemsCopyWithImpl<$Res>
 
 /// Create a copy of CollectionItems
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? page = null,Object? pageSize = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? page = null,Object? page_size = null,}) {
   return _then(_self.copyWith(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<ItemSummary>,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int,page_size: null == page_size ? _self.page_size : page_size // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -708,10 +715,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ItemSummary> items,  int page, @JsonKey(name: 'page_size')  int pageSize)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ItemSummary> items,  int page, @JsonKey(name: 'page_size')  int page_size)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CollectionItems() when $default != null:
-return $default(_that.items,_that.page,_that.pageSize);case _:
+return $default(_that.items,_that.page,_that.page_size);case _:
   return orElse();
 
 }
@@ -729,10 +736,10 @@ return $default(_that.items,_that.page,_that.pageSize);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ItemSummary> items,  int page, @JsonKey(name: 'page_size')  int pageSize)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ItemSummary> items,  int page, @JsonKey(name: 'page_size')  int page_size)  $default,) {final _that = this;
 switch (_that) {
 case _CollectionItems():
-return $default(_that.items,_that.page,_that.pageSize);case _:
+return $default(_that.items,_that.page,_that.page_size);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -749,10 +756,10 @@ return $default(_that.items,_that.page,_that.pageSize);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ItemSummary> items,  int page, @JsonKey(name: 'page_size')  int pageSize)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ItemSummary> items,  int page, @JsonKey(name: 'page_size')  int page_size)?  $default,) {final _that = this;
 switch (_that) {
 case _CollectionItems() when $default != null:
-return $default(_that.items,_that.page,_that.pageSize);case _:
+return $default(_that.items,_that.page,_that.page_size);case _:
   return null;
 
 }
@@ -764,7 +771,7 @@ return $default(_that.items,_that.page,_that.pageSize);case _:
 @JsonSerializable()
 
 class _CollectionItems implements CollectionItems {
-  const _CollectionItems({required final  List<ItemSummary> items, required this.page, @JsonKey(name: 'page_size') required this.pageSize}): _items = items;
+  const _CollectionItems({required final  List<ItemSummary> items, required this.page, @JsonKey(name: 'page_size') required this.page_size}): _items = items;
   factory _CollectionItems.fromJson(Map<String, dynamic> json) => _$CollectionItemsFromJson(json);
 
  final  List<ItemSummary> _items;
@@ -775,7 +782,7 @@ class _CollectionItems implements CollectionItems {
 }
 
 @override final  int page;
-@override@JsonKey(name: 'page_size') final  int pageSize;
+@override@JsonKey(name: 'page_size') final  int page_size;
 
 /// Create a copy of CollectionItems
 /// with the given fields replaced by the non-null parameter values.
@@ -790,16 +797,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionItems&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.pageSize, pageSize) || other.pageSize == pageSize));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollectionItems&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.page_size, page_size) || other.page_size == page_size));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),page,pageSize);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),page,page_size);
 
 @override
 String toString() {
-  return 'CollectionItems(items: $items, page: $page, pageSize: $pageSize)';
+  return 'CollectionItems(items: $items, page: $page, page_size: $page_size)';
 }
 
 
@@ -810,7 +817,7 @@ abstract mixin class _$CollectionItemsCopyWith<$Res> implements $CollectionItems
   factory _$CollectionItemsCopyWith(_CollectionItems value, $Res Function(_CollectionItems) _then) = __$CollectionItemsCopyWithImpl;
 @override @useResult
 $Res call({
- List<ItemSummary> items, int page,@JsonKey(name: 'page_size') int pageSize
+ List<ItemSummary> items, int page,@JsonKey(name: 'page_size') int page_size
 });
 
 
@@ -827,11 +834,11 @@ class __$CollectionItemsCopyWithImpl<$Res>
 
 /// Create a copy of CollectionItems
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? page = null,Object? pageSize = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? page = null,Object? page_size = null,}) {
   return _then(_CollectionItems(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<ItemSummary>,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as int,pageSize: null == pageSize ? _self.pageSize : pageSize // ignore: cast_nullable_to_non_nullable
+as int,page_size: null == page_size ? _self.page_size : page_size // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/ingest/ingest_dialog.dart';
+
 class AppScaffold extends StatelessWidget {
   final Widget child;
   const AppScaffold({super.key, required this.child});
@@ -30,7 +32,11 @@ class AppScaffold extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/add'),
+        onPressed: () => showDialog(
+          context: context,
+          barrierDismissible: true,
+          builder: (_) => const IngestDialog(),
+        ),
         label: const Text('Add'),
         icon: const Icon(Icons.add_link),
       ),

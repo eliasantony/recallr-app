@@ -1,4 +1,3 @@
-// ignore_for_file: invalid_annotation_target
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'item.dart';
 
@@ -11,7 +10,8 @@ abstract class CollectionModel with _$CollectionModel {
     required String id,
     required String name,
     String? description,
-    String? color,
+    String? color, // "#RRGGBB" (optional)
+    String? icon, // string key (optional)
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
   }) = _CollectionModel;
@@ -25,7 +25,7 @@ abstract class CollectionList with _$CollectionList {
   const factory CollectionList({
     required List<CollectionModel> items,
     required int page,
-    @JsonKey(name: 'page_size') required int pageSize,
+    @JsonKey(name: 'page_size') required int page_size,
   }) = _CollectionList;
 
   factory CollectionList.fromJson(Map<String, dynamic> json) =>
@@ -37,7 +37,7 @@ abstract class CollectionItems with _$CollectionItems {
   const factory CollectionItems({
     required List<ItemSummary> items,
     required int page,
-    @JsonKey(name: 'page_size') required int pageSize,
+    @JsonKey(name: 'page_size') required int page_size,
   }) = _CollectionItems;
 
   factory CollectionItems.fromJson(Map<String, dynamic> json) =>

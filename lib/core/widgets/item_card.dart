@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/models/item.dart';
 import '../../data/models/search.dart';
-import '../theme/app_theme.dart';
+import 'tag_scroller.dart';
 
 class ItemCard extends StatelessWidget {
   final ItemSummary item;
@@ -32,59 +32,90 @@ class ItemCard extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: InkWell(
         onTap: () => context.push('/items/${item.id}'),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: item.isRecipe
-                      ? AppTheme.recipeAccent
-                      : Theme.of(
-                          context,
-                        ).colorScheme.secondary.withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Thumbnail with small category badge
+            Stack(
+              children: [
+                AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: item.thumbUrl != null
+                      ? ClipRRect(
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(12),
+                          ),
+                          child: Image.network(
+                            item.thumbUrl!,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : Container(
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(12),
+                            ),
+                            color: Color(0x11000000),
+                          ),
+                          child: const Center(
+                            child: Icon(Icons.image_outlined, size: 40),
+                          ),
+                        ),
                 ),
-                child: Icon(
-                  item.isRecipe ? Icons.restaurant : Icons.play_circle_outline,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: -8,
-                      children: [
-                        Chip(label: Text(item.platform)),
-                        for (final t in item.topics.take(3))
-                          Chip(label: Text(t)),
-                      ],
-                    ),
-                    if ((item.summary ?? '').isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        item.summary!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                if (item.isRecipe)
+                  Positioned(
+                    right: 8,
+                    top: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
                       ),
-                    ],
-                  ],
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.65),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.restaurant, size: 14, color: Colors.white),
+                          SizedBox(width: 6),
+                          Text(
+                            'Recipe',
+                            style: TextStyle(color: Colors.white, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+              child: Text(
+                item.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            if ((item.summary ?? '').isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                child: Text(
+                  item.summary!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-            ],
-          ),
+            // Horizontal tags (topics)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: TagScroller(
+                tags: item.topics,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+            ),
+          ],
         ),
       ),
     );

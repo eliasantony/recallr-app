@@ -45,9 +45,19 @@ class _CollectionsPager extends AsyncNotifier<_PageState<CollectionModel>> {
     );
   }
 
-  Future<void> create(String name) async {
+  Future<void> create({
+    required String name,
+    String? description,
+    String? colorHex,
+    String? icon,
+  }) async {
     final repo = ref.read(collectionRepositoryProvider);
-    await repo.create(name: name);
+    await repo.create(
+      name: name,
+      description: description,
+      color: colorHex,
+      icon: icon,
+    );
     state = const AsyncLoading();
     state = await AsyncValue.guard(build);
   }
@@ -71,6 +81,39 @@ final recentCollectionsProvider = FutureProvider<List<CollectionModel>>((
   ref,
 ) async {
   final repo = ref.read(collectionRepositoryProvider);
-  final res = await repo.list(page: 1, pageSize: 12);
+  final res = await repo.list(page: 1, pageSize: 20);
   return res.items;
 });
+
+final allCollectionsProvider = FutureProvider<List<CollectionModel>>((
+  ref,
+) async {
+  final repo = ref.read(collectionRepositoryProvider);
+  final res = await repo.list(page: 1, pageSize: 100);
+  return res.items;
+});
+
+final collectionsActionProvider = Provider<_CollectionsActions>((ref) {
+  final repo = ref.watch(collectionRepositoryProvider);
+  return _CollectionsActions(repo);
+});
+
+class _CollectionsActions {
+  final CollectionRepository repo;
+  _CollectionsActions(this.repo);
+
+  Future<String> create(
+    String name, {
+    String? description,
+    String? colorHex,
+    String? icon,
+  }) => repo.create(
+    name: name,
+    description: description,
+    color: colorHex,
+    icon: icon,
+  );
+
+  Future<void> addItem(String collectionId, String itemId) =>
+      repo.addItem(collectionId, itemId);
+}
