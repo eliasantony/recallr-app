@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
+import '../../core/navigation.dart';
 import '../ingest/ingest_jobs_provider.dart';
+import '../../utils/share_url_filter.dart';
 
 final shareHandlerServiceProvider = Provider<ShareHandlerService>((ref) {
   final svc = ShareHandlerService(ref)..init();
@@ -14,72 +17,82 @@ class ShareHandlerService {
   ShareHandlerService(this.ref);
 
   void init() {
-    // Foreground: stream of lists of SharedMediaFile
-    _sub = ReceiveSharingIntent.instance.getMediaStream().listen((files) {
+    // Foreground
+    _sub = ReceiveSharingIntent.instance.getMediaStream().listen((files) async {
       for (final f in files) {
         final url = _firstUrlFromSharedFile(f);
-        if (_isSupportedShortVideoUrl(url)) {
-          ref.read(ingestJobsProvider.notifier).queue(url!);
-        }
+        await _maybeConfirmAndQueue(url);
       }
     }, onError: (_) {});
 
-    // Cold start: once
+    // Cold start (once)
     ReceiveSharingIntent.instance.getInitialMedia().then((files) async {
-      var queued = false;
+      var didQueue = false;
       for (final f in files) {
         final url = _firstUrlFromSharedFile(f);
-        if (_isSupportedShortVideoUrl(url)) {
-          await ref.read(ingestJobsProvider.notifier).queue(url!);
-          queued = true;
-        }
+        final queued = await _maybeConfirmAndQueue(url);
+        didQueue = didQueue || queued;
       }
-      // Avoid duplicate delivery on next resume
-      if (queued) {
+      if (didQueue) {
         await ReceiveSharingIntent.instance.reset();
       }
     });
   }
 
   String? _firstUrlFromSharedFile(SharedMediaFile f) {
-    // For this plugin, .path carries file path OR the shared URL/text.
     final candidate = f.path;
     if (candidate.isEmpty) return null;
-    // If it's pure URL, great; if it's text, extract first URL.
     final m = RegExp(r'(https?:\/\/[^\s]+)').firstMatch(candidate);
     return m?.group(0) ??
         (Uri.tryParse(candidate)?.hasAbsolutePath == true ? candidate : null);
   }
 
-  // Only accept Instagram Reels, TikTok videos, YouTube Shorts
-  bool _isSupportedShortVideoUrl(String? raw) {
-    if (raw == null) return false;
-    final uri = Uri.tryParse(raw);
-    if (uri == null || !(uri.isScheme('http') || uri.isScheme('https')))
+  Future<bool> _maybeConfirmAndQueue(String? url) async {
+    if (!isSupportedShortVideoUrl(url)) {
+      // Optional: toast that this link is unsupported
+      final ctx = rootNavigatorKey.currentContext;
+      if (ctx != null && url != null) {
+        ScaffoldMessenger.of(ctx).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Only Instagram Reels, TikTok, and YouTube Shorts are supported.',
+            ),
+          ),
+        );
+      }
       return false;
+    }
 
-    final host = uri.host.toLowerCase();
-    final path = uri.path.toLowerCase();
+    final ctx = rootNavigatorKey.currentContext;
+    if (ctx == null || url == null) return false;
 
-    // TikTok (includes vm.tiktok.com short links)
-    final isTikTok = host.endsWith('tiktok.com');
+    final platform = platformLabelFromUrl(url);
+    final confirmed = await showDialog<bool>(
+      context: ctx,
+      builder: (_) => AlertDialog(
+        title: Text('Import $platform?'),
+        content: Text(url),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Import'),
+          ),
+        ],
+      ),
+    );
 
-    // Instagram Reels
-    // Typical: instagram.com/reel/<id>/ or instagram.com/reels/<id>/
-    final isInstagramReel =
-        (host == 'instagram.com' ||
-            host.endsWith('.instagram.com') ||
-            host == 'instagr.am') &&
-        (path.startsWith('/reel/') || path.startsWith('/reels/'));
-
-    // YouTube Shorts (strict: /shorts/<id>)
-    final isYouTubeShorts =
-        (host == 'youtube.com' ||
-            host == 'www.youtube.com' ||
-            host == 'm.youtube.com') &&
-        path.startsWith('/shorts/');
-
-    return isTikTok || isInstagramReel || isYouTubeShorts;
+    if (confirmed == true) {
+      await ref.read(ingestJobsProvider.notifier).queue(url);
+      ScaffoldMessenger.of(
+        ctx,
+      ).showSnackBar(const SnackBar(content: Text('Ingest queued')));
+      return true;
+    }
+    return false;
   }
 
   void dispose() => _sub?.cancel();

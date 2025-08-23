@@ -84,7 +84,7 @@ class IngestJobsNotifier extends StateNotifier<List<PendingJob>> {
       (e) => e.jobId == jobId,
       orElse: () => null as dynamic,
     );
-    j?.stop();
+    j.stop();
     state = state.where((e) => e.jobId != jobId).toList();
   }
 

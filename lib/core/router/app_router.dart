@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:recallr/core/navigation.dart';
 
 import '../../features/home/home_screen.dart';
 import '../../features/search/search_screen.dart';
@@ -11,12 +12,11 @@ import '../../features/items/item_detail_screen.dart';
 import '../../features/ingest/add_content_screen.dart';
 import '../widgets/app_scaffold.dart';
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>();
 final _shellNavigatorKey = GlobalKey<NavigatorState>();
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    navigatorKey: _rootNavigatorKey,
+    navigatorKey: rootNavigatorKey, // <-- use shared key
     initialLocation: '/home',
     routes: [
       ShellRoute(
@@ -51,19 +51,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/items/:id',
         name: 'itemDetail',
-        builder: (context, state) =>
-            ItemDetailScreen(itemId: state.pathParameters['id']!),
+        builder: (c, s) => ItemDetailScreen(itemId: s.pathParameters['id']!),
       ),
       GoRoute(
         path: '/collections/:id',
         name: 'collectionDetail',
-        builder: (context, state) =>
-            CollectionDetailScreen(collectionId: state.pathParameters['id']!),
+        builder: (c, s) =>
+            CollectionDetailScreen(collectionId: s.pathParameters['id']!),
       ),
       GoRoute(
         path: '/add',
         name: 'add',
-        builder: (context, state) => const AddContentScreen(),
+        builder: (c, s) => const AddContentScreen(),
       ),
     ],
   );

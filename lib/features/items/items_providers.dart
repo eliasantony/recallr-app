@@ -45,6 +45,11 @@ class LatestItemsController extends AsyncNotifier<ItemsPageState> {
       ),
     );
   }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    state = AsyncData(await build());
+  }
 }
 
 final itemDetailProvider = FutureProvider.family<ItemDetail, String>((
