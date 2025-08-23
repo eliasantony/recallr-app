@@ -8,7 +8,8 @@ plugins {
 android {
     namespace = "app.recallr.recallr"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // Set to highest required NDK (backward compatible) to satisfy plugins like url_launcher_android
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
